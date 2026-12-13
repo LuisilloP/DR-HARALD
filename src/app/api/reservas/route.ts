@@ -1,8 +1,17 @@
 import { NextResponse } from "next/server";
+import { isConfigured, requestAppointment } from "@/lib/dentalops";
 
-type BookingRequestBody = {
+/**
+ * Registra la hora en DentalOps.
+ *
+ * El payload se arma exactamente como lo espera la API: su ValidationPipe corre
+ * con forbidNonWhitelisted, asi que cualquier campo de mas (serviceName,
+ * createdAt, patientType…) hace fallar el request entero. Lo que el formulario
+ * necesita y la API no recibe se queda aqui.
+ */
+
+type IncomingBody = {
   serviceId?: string;
-  serviceName?: string;
   preferredDate?: string;
   preferredTime?: string;
   notes?: string;
@@ -11,202 +20,114 @@ type BookingRequestBody = {
     rut?: string;
     firstName?: string;
     lastName?: string;
-    fullName?: string;
     phone?: string;
     email?: string;
+    birthdate?: string;
+    insurance?: string;
   };
+  /** true = ficha existente; el telefono puede venir vacio y se conserva. */
+  isExistingPatient?: boolean;
 };
 
-const isValidEmail = (email: string): boolean => {
-  if (!email) return true;
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-};
+const isValidEmail = (email: string): boolean =>
+  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
-const isValidDate = (value: string): boolean => {
-  if (!value) return false;
-  return /^\d{4}-\d{2}-\d{2}$/.test(value);
-};
-
-const isValidTime = (value: string): boolean => {
-  if (!value) return false;
-  return /^([01]\d|2[0-3]):([0-5]\d)$/.test(value);
-};
+const bad = (message: string) =>
+  NextResponse.json({ ok: false, message }, { status: 400 });
 
 export async function POST(request: Request) {
-  let body: BookingRequestBody;
+  let body: IncomingBody;
 
   try {
-    body = (await request.json()) as BookingRequestBody;
+    body = (await request.json()) as IncomingBody;
   } catch {
-    return NextResponse.json(
-      { ok: false, message: "Formato de solicitud inválido." },
-      { status: 400 },
-    );
+    return bad("Formato de solicitud invalido.");
   }
 
   const serviceId = body.serviceId?.trim() ?? "";
-  const serviceName = body.serviceName?.trim() ?? "";
   const customer = body.customer ?? {};
-  const rut = customer.rut?.trim() ?? "";
+  const rut = (customer.rut ?? "").replace(/[^0-9kK]/g, "").toUpperCase();
   const firstName = customer.firstName?.trim() ?? "";
   const lastName = customer.lastName?.trim() ?? "";
-  const fullName =
-    customer.fullName?.trim() || `${firstName} ${lastName}`.trim();
   const phone = customer.phone?.trim() ?? "";
   const email = customer.email?.trim() ?? "";
   const preferredDate = body.preferredDate?.trim() ?? "";
   const preferredTime = body.preferredTime?.trim() ?? "";
   const notes = body.notes?.trim() ?? "";
-  const source = body.source?.trim() || "web";
+  const birthdate = customer.birthdate?.trim() ?? "";
+  const insurance = customer.insurance?.trim() ?? "";
+  const isExistingPatient = body.isExistingPatient === true;
 
-  if (!serviceId || !serviceName) {
-    return NextResponse.json(
-      { ok: false, message: "Selecciona un servicio válido." },
-      { status: 400 },
-    );
+  // serviceId es el UUID del catalogo que entrega /api/booking/services.
+  if (!serviceId) return bad("Selecciona un servicio valido.");
+  if (rut.length < 8) return bad("Ingresa un RUT valido.");
+  if (firstName.length < 2) return bad("Ingresa un nombre valido.");
+  if (lastName.length < 2) return bad("Ingresa un apellido valido.");
+  // Una ficha existente puede dejarlo vacio: el sitio solo vio la mascara y el
+  // backend conserva el guardado. Una ficha nueva necesita telefono de verdad.
+  if (phone && phone.replace(/\D/g, "").length < 8) return bad("Ingresa un telefono valido.");
+  if (!isExistingPatient && !phone) return bad("Ingresa un telefono valido.");
+  if (!isExistingPatient && !/^\d{4}-\d{2}-\d{2}$/.test(birthdate)) {
+    return bad("Ingresa tu fecha de nacimiento.");
   }
+  if (!isExistingPatient && !insurance) return bad("Selecciona tu prevision.");
+  if (email && !isValidEmail(email)) return bad("El email no tiene un formato valido.");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(preferredDate)) return bad("Selecciona una fecha valida.");
+  if (!/^([01]\d|2[0-3]):([0-5]\d)$/.test(preferredTime)) return bad("Selecciona una hora valida.");
 
-  if (rut.replace(/[.\-\s]/g, "").length < 8) {
-    return NextResponse.json(
-      { ok: false, message: "Ingresa un RUT válido." },
-      { status: 400 },
-    );
-  }
-
-  if (firstName.length < 2) {
-    return NextResponse.json(
-      { ok: false, message: "Ingresa un nombre válido." },
-      { status: 400 },
-    );
-  }
-
-  if (lastName.length < 2) {
-    return NextResponse.json(
-      { ok: false, message: "Ingresa un apellido válido." },
-      { status: 400 },
-    );
-  }
-
-  if (fullName.length < 3) {
-    return NextResponse.json(
-      { ok: false, message: "Ingresa nombre completo válido." },
-      { status: 400 },
-    );
-  }
-
-  if (phone.replace(/\D/g, "").length < 8) {
-    return NextResponse.json(
-      { ok: false, message: "Ingresa un teléfono válido." },
-      { status: 400 },
-    );
-  }
-
-  if (!isValidEmail(email)) {
-    return NextResponse.json(
-      { ok: false, message: "El email no tiene un formato válido." },
-      { status: 400 },
-    );
-  }
-
-  if (!isValidDate(preferredDate)) {
-    return NextResponse.json(
-      { ok: false, message: "Selecciona una fecha válida." },
-      { status: 400 },
-    );
-  }
-
-  if (!isValidTime(preferredTime)) {
-    return NextResponse.json(
-      { ok: false, message: "Selecciona una hora válida." },
-      { status: 400 },
-    );
-  }
-
-  const reservationPayload = {
-    serviceId,
-    serviceName,
-    preferredDate,
-    preferredTime,
-    notes,
-    source,
-    createdAt: new Date().toISOString(),
-    customer: {
-      rut,
-      firstName,
-      lastName,
-      fullName,
-      phone,
-      email,
-    },
-  };
-
-  const bookingApiUrl = process.env.BOOKING_API_URL;
-  const bookingApiToken = process.env.BOOKING_API_TOKEN;
-
-  if (!bookingApiUrl) {
-    return NextResponse.json(
-      {
-        ok: true,
-        message:
-          "Reserva recibida. Configura BOOKING_API_URL para reenviar automáticamente al backend externo.",
-      },
-      { status: 201 },
-    );
-  }
-
-  try {
-    const upstreamResponse = await fetch(bookingApiUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(bookingApiToken
-          ? { Authorization: `Bearer ${bookingApiToken}` }
-          : {}),
-      },
-      body: JSON.stringify(reservationPayload),
-      cache: "no-store",
-    });
-
-    const rawResponse = await upstreamResponse.text();
-    let parsedResponse: unknown = null;
-
-    if (rawResponse) {
-      try {
-        parsedResponse = JSON.parse(rawResponse) as unknown;
-      } catch {
-        parsedResponse = rawResponse;
-      }
-    }
-
-    if (!upstreamResponse.ok) {
-      return NextResponse.json(
-        {
-          ok: false,
-          message:
-            "Tu reserva no pudo registrarse en el sistema externo. Revisa la API configurada.",
-          upstream: parsedResponse,
-        },
-        { status: 502 },
-      );
-    }
-
-    return NextResponse.json(
-      {
-        ok: true,
-        message:
-          "Reserva enviada correctamente. Te contactaremos para confirmación final.",
-        upstream: parsedResponse,
-      },
-      { status: 201 },
-    );
-  } catch {
+  if (!isConfigured()) {
     return NextResponse.json(
       {
         ok: false,
         message:
-          "No fue posible conectar con la API externa de reservas. Intenta nuevamente.",
+          "La agenda aun no esta conectada. Define DENTALOPS_API_URL y DENTALOPS_BOOKING_SECRET.",
       },
-      { status: 502 },
+      { status: 503 },
     );
   }
+
+  const result = await requestAppointment({
+    serviceId,
+    preferredDate,
+    preferredTime,
+    notes: notes || undefined,
+    source: body.source?.trim() || "web",
+    customer: {
+      rut,
+      firstName,
+      lastName,
+      phone: phone || undefined,
+      email: email || undefined,
+      // Solo viajan al crear ficha; en una existente el backend los ignora.
+      birthdate: isExistingPatient ? undefined : birthdate,
+      insurance: isExistingPatient ? undefined : insurance,
+    },
+  });
+
+  if (!result.ok) {
+    // 409 = la hora se tomó mientras el paciente llenaba el formulario.
+    const status = result.status === 409 ? 409 : result.status === 429 ? 429 : 502;
+    return NextResponse.json(
+      {
+        ok: false,
+        message:
+          status === 409
+            ? "Esa hora acaba de ser tomada. Elige otro horario disponible."
+            : result.message,
+      },
+      { status },
+    );
+  }
+
+  return NextResponse.json(
+    {
+      ok: true,
+      message: "Reserva registrada. Te contactaremos para confirmar.",
+      appointmentId: result.data.appointmentId,
+      isNewPatient: result.data.isNewPatient,
+      date: result.data.date,
+      time: result.data.time,
+    },
+    { status: 201 },
+  );
 }
