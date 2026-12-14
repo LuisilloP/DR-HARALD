@@ -1,10 +1,5 @@
-# Permitir a todos los bots
 User-agent: *
 Allow: /
+Disallow: /reservas
 
-# Bloquear archivos sensibles
-Disallow: /api/
-Disallow: /_next/
-
-# Sitemap
-Sitemap: https://drharald.cl/sitemap.xml
+Sitemap: https://drharaldziller.cl/sitemap.xml

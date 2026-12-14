@@ -25,12 +25,12 @@ type QuickLink =
 
 const quickLinks: QuickLink[] = [
   {
-    title: "Agenta tu hora por WhatsApp",
+    title: "Agenda tu hora por WhatsApp",
     href: CONTACT.whatsappUrl,
     isWhatsApp: true as const,
   },
   {
-    title: "Dejar resena en Google",
+    title: "Dejar reseña en Google",
     href: CONTACT.address.googleMapsUrl,
     iconSrc: "/images/social/google-g.svg",
     iconAlt: "Google",
@@ -50,13 +50,13 @@ const quickLinks: QuickLink[] = [
 ].filter((item) => Boolean(item.href));
 
 const PRESTACIONES_ENLACES = [
-  "Extraccion de Terceros Molares (Muelas del Juicio)",
-  "Cirugia de ATM y Dolor Facial",
-  "Cirugia Ortognatica",
+  "Extracción de Terceros Molares (Muelas del Juicio)",
+  "Cirugía de ATM y Dolor Facial",
+  "Cirugía Ortognática",
   "Implantes Dentales",
   "Blefaroplastia",
-  "Liposuccion de Papada",
-  "Cirugia de Quistes y Tumores",
+  "Liposucción de Papada",
+  "Cirugía de Quistes y Tumores",
   "Implantes Faciales",
   "Mentoplastia",
 ];
@@ -64,7 +64,7 @@ const PRESTACIONES_ENLACES = [
 export const metadata: Metadata = {
   title: "Enlaces",
   description:
-    "Acceso rapido a WhatsApp, Google Maps y redes sociales desde una sola pagina.",
+    "Acceso rápido a WhatsApp, Google Maps y redes sociales desde una sola página.",
   robots: {
     index: false,
     follow: false,
@@ -104,7 +104,7 @@ export default function EnlacesPage() {
           <div className="inline-flex items-center justify-center rounded-2xl border border-[#79a8cf]/35 bg-white/85 px-5 py-4 shadow-[0_18px_38px_-26px_rgba(31,79,123,0.45)] backdrop-blur-sm">
             <Image
               src="/images/logo_v1.png"
-              alt="Logo Dr. Harald"
+              alt="Logo Dr. Harald Ziller"
               width={54}
               height={54}
               className="h-14 w-14 object-contain"
@@ -180,7 +180,7 @@ export default function EnlacesPage() {
           <div className="mt-4 overflow-hidden rounded-2xl border border-[#7faed6]/35 bg-[#f4f8fd]/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)]">
             <div className="flex items-center justify-between border-b border-[#7faed6]/35 px-4 py-2.5">
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-600">
-                Ubicacion
+                Ubicación
               </p>
               <a
                 href={CONTACT.address.googleMapsUrl}
@@ -192,7 +192,7 @@ export default function EnlacesPage() {
               </a>
             </div>
             <iframe
-              title={`Mapa ubicacion ${DOCTOR.name}`}
+              title={`Mapa de ubicación ${DOCTOR.name}`}
               src={mapEmbedUrl}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"

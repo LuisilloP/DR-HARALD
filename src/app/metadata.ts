@@ -6,83 +6,59 @@ const siteUrl = siteContent.site.url;
 const siteName = siteContent.site.name;
 const siteDescription = siteContent.site.description;
 const authorName = siteContent.doctor.name;
-const logoUrl = `${siteUrl}/images/logo_v1.png`;
-const socialLinks = [
-  siteContent.socialMedia.instagram,
-  siteContent.socialMedia.facebook,
-  siteContent.socialMedia.linkedin,
-].filter(Boolean);
+const seo = siteContent.seo;
 
+const absoluteUrl = (path: string) => new URL(path, siteUrl).toString();
+
+const logoUrl = absoluteUrl("/images/logo_v1.png");
+const ogImageUrl = absoluteUrl(seo.ogImage);
+const doctorPhotoUrl = absoluteUrl("/images/dr_harald.webp");
+const socialLinks = Object.values(siteContent.socialMedia).filter(Boolean);
+
+const physicianId = `${siteUrl}/#physician`;
+const websiteId = `${siteUrl}/#website`;
+const developerId = `${seo.developer.url}#organization`;
+
+// Metadatos comunes a todo el sitio (el layout los aplica; cada página puede sobrescribirlos).
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: `${authorName} | Cirujano Maxilofacial en Ovalle - Implantes Dentales`,
+    default: seo.title,
     template: `%s | ${authorName}`,
   },
   description: siteDescription,
-  keywords: [
-    "cirujano maxilofacial Ovalle",
-    "implantes dentales Ovalle",
-    "cirugía oral Ovalle",
-    "cirugía maxilofacial Región de Coquimbo",
-    "extracción terceros molares",
-    "cirugía ortognática",
-    "diseño de sonrisa",
-    "rehabilitación oral",
-    "prótesis dentales",
-    "injertos óseos",
-    "elevación de seno maxilar",
-    "dentista Ovalle",
-    "clínica dental Ovalle",
-    "odontólogo Ovalle",
-    "cirugía dental Coquimbo",
-    "cirugía guiada por computadora",
-    "implantes de carga inmediata",
-    "rehabilitación total",
-    "tratamiento ATM",
-    "cirugía reconstructiva facial",
-  ],
-  authors: [{ name: authorName }],
-  creator: authorName,
-  publisher: `${authorName} - Cirugía Maxilofacial`,
-
-  formatDetection: {
-    email: false,
-    address: false,
-    telephone: false,
-  },
-
+  applicationName: siteName,
+  authors: [{ name: authorName, url: siteUrl }],
+  creator: seo.developer.name,
+  publisher: authorName,
+  category: "health",
+  formatDetection: { email: false, address: false, telephone: false },
   openGraph: {
     type: "website",
     locale: "es_CL",
     url: siteUrl,
     siteName,
-    title: `${authorName} - Cirujano Maxilofacial en Ovalle | Implantes Dentales`,
+    title: seo.title,
     description: siteDescription,
     images: [
       {
-        url: logoUrl,
+        url: ogImageUrl,
         width: 1200,
         height: 630,
-        alt: `${authorName} - Cirujano Maxilofacial en Ovalle`,
-        type: "image/png",
+        alt: seo.ogImageAlt,
+        type: "image/jpeg",
       },
     ],
   },
-
   twitter: {
     card: "summary_large_image",
-    title: `${authorName} - Cirujano Maxilofacial en Ovalle`,
-    description:
-      "Especialista en implantes dentales, cirugía ortognática y rehabilitación oral en Ovalle, Región de Coquimbo.",
-    images: [logoUrl],
-    creator: "@drharald",
+    title: seo.title,
+    description: siteDescription,
+    images: [{ url: ogImageUrl, alt: seo.ogImageAlt }],
   },
-
   robots: {
     index: true,
     follow: true,
-    nocache: false,
     googleBot: {
       index: true,
       follow: true,
@@ -91,75 +67,47 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-
-  alternates: {
-    canonical: siteUrl,
-    languages: {
-      "es-CL": siteUrl,
-    },
+  other: {
+    designer: seo.developer.name,
+    "geo.region": "CL-CO",
+    "geo.placename": CONTACT.address.city,
+    "geo.position": `${seo.geo.latitude};${seo.geo.longitude}`,
+    ICBM: `${seo.geo.latitude}, ${seo.geo.longitude}`,
   },
-
-  verification: {
-    google: "tu-codigo-de-verificacion-google",
-  },
-
-  category: "health",
 };
 
-// Schema JSON-LD para SEO estructurado
+const postalAddress = {
+  "@type": "PostalAddress",
+  streetAddress: CONTACT.address.street,
+  addressLocality: CONTACT.address.city,
+  addressRegion: CONTACT.address.region,
+  postalCode: CONTACT.address.postalCode,
+  addressCountry: CONTACT.address.countryCode,
+};
+
+// Schema JSON-LD (schema.org) para buscadores y asistentes de IA.
 export const jsonLdSchema = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "Physician",
-      "@id": `${siteUrl}/#physician`,
+      "@type": ["Physician", "Dentist"],
+      "@id": physicianId,
       name: authorName,
-      jobTitle: siteContent.doctor.title,
-      description:
-        "Especialista en Cirugía Maxilofacial, Implantología y Rehabilitación Oral",
-      image: logoUrl,
-      url: siteUrl,
-      sameAs: socialLinks,
-      medicalSpecialty: [
-        "Oral and Maxillofacial Surgery",
-        "Dental Implantology",
-        "Orthognathic Surgery",
-      ],
-      knowsAbout: [
-        "Cirugía Maxilofacial",
-        "Implantes Dentales",
-        "Cirugía Ortognática",
-        "Diseño de Sonrisa",
-        "Rehabilitación Oral",
-      ],
-      alumniOf: {
-        "@type": "EducationalOrganization",
-        name: "Universidad de Valparaíso",
-      },
-    },
-    {
-      "@type": "Dentist",
-      "@id": `${siteUrl}/#dentist`,
-      name: `${authorName} - Cirugía Maxilofacial`,
-      image: logoUrl,
+      alternateName: siteName,
       description: siteDescription,
       url: siteUrl,
+      image: [doctorPhotoUrl, ogImageUrl],
+      logo: logoUrl,
       telephone: CONTACT.phone,
       email: CONTACT.email,
       priceRange: "$$",
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: CONTACT.address.street,
-        addressLocality: CONTACT.address.city,
-        addressRegion: CONTACT.address.region,
-        postalCode: CONTACT.address.postalCode,
-        addressCountry: CONTACT.address.countryCode,
-      },
+      address: postalAddress,
       geo: {
         "@type": "GeoCoordinates",
-        latitude: -30.5975,
-        longitude: -71.1992,
+        latitude: seo.geo.latitude,
+        longitude: seo.geo.longitude,
       },
+      hasMap: CONTACT.address.googleMapsUrl,
       openingHoursSpecification: [
         {
           "@type": "OpeningHoursSpecification",
@@ -168,126 +116,44 @@ export const jsonLdSchema = {
           closes: "19:00",
         },
       ],
-      areaServed: [
-        {
-          "@type": "City",
-          name: CONTACT.address.city,
-        },
-        {
-          "@type": "State",
-          name: CONTACT.address.region,
-        },
+      areaServed: seo.areaServed.map((name) => ({ "@type": "City", name })),
+      medicalSpecialty: "https://schema.org/Dentistry",
+      knowsAbout: siteContent.services.map((service) => service.title),
+      availableService: siteContent.services.map((service) => ({
+        "@type": "MedicalProcedure",
+        name: service.title,
+        description: service.description,
+      })),
+      alumniOf: [
+        { "@type": "CollegeOrUniversity", name: "Universidad de Valparaíso" },
+        { "@type": "CollegeOrUniversity", name: "Universidad de Chile" },
       ],
-      hasOfferCatalog: {
-        "@type": "OfferCatalog",
-        name: "Servicios de Cirugía Maxilofacial",
-        itemListElement: [
-          {
-            "@type": "Offer",
-            itemOffered: {
-              "@type": "MedicalProcedure",
-              name: "Implantes Dentales",
-              description:
-                "Colocación de implantes dentales con tecnología de vanguardia",
-            },
-          },
-          {
-            "@type": "Offer",
-            itemOffered: {
-              "@type": "MedicalProcedure",
-              name: "Cirugía Ortognática",
-              description: "Corrección de deformidades faciales y maxilares",
-            },
-          },
-          {
-            "@type": "Offer",
-            itemOffered: {
-              "@type": "MedicalProcedure",
-              name: "Extracción de Terceros Molares",
-              description: "Extracción quirúrgica de muelas del juicio",
-            },
-          },
-          {
-            "@type": "Offer",
-            itemOffered: {
-              "@type": "MedicalProcedure",
-              name: "Diseño de Sonrisa",
-              description: "Rehabilitación estética y funcional completa",
-            },
-          },
-          {
-            "@type": "Offer",
-            itemOffered: {
-              "@type": "MedicalProcedure",
-              name: "Rehabilitación Oral",
-              description: "Prótesis dentales fijas y removibles",
-            },
-          },
-        ],
-      },
-      aggregateRating: {
-        "@type": "AggregateRating",
-        ratingValue: "4.9",
-        reviewCount: "127",
-        bestRating: "5",
-        worstRating: "1",
-      },
-    },
-    {
-      "@type": "WebSite",
-      "@id": `${siteUrl}/#website`,
-      url: siteUrl,
-      name: siteName,
-      description: siteDescription,
-      publisher: {
-        "@id": `${siteUrl}/#physician`,
-      },
-      inLanguage: "es-CL",
-      potentialAction: {
-        "@type": "SearchAction",
-        target: {
-          "@type": "EntryPoint",
-          urlTemplate: `${siteUrl}/buscar?q={search_term_string}`,
-        },
-        "query-input": "required name=search_term_string",
-      },
-    },
-    {
-      "@type": "MedicalOrganization",
-      "@id": `${siteUrl}/#organization`,
-      name: `${authorName} - Cirugía Maxilofacial`,
-      url: siteUrl,
-      logo: {
-        "@type": "ImageObject",
-        url: logoUrl,
-        width: 512,
-        height: 512,
-      },
-      image: logoUrl,
-      description: siteDescription,
-      telephone: CONTACT.phone,
-      email: CONTACT.email,
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: CONTACT.address.street,
-        addressLocality: CONTACT.address.city,
-        addressRegion: CONTACT.address.region,
-        postalCode: CONTACT.address.postalCode,
-        addressCountry: CONTACT.address.countryCode,
-      },
       sameAs: socialLinks,
     },
     {
-      "@type": "BreadcrumbList",
-      "@id": `${siteUrl}/#breadcrumb`,
-      itemListElement: [
-        {
-          "@type": "ListItem",
-          position: 1,
-          name: "Inicio",
-          item: siteUrl,
-        },
-      ],
+      "@type": "FAQPage",
+      "@id": `${siteUrl}/#faq`,
+      mainEntity: siteContent.faqs.map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: { "@type": "Answer", text: faq.answer },
+      })),
+    },
+    {
+      "@type": "WebSite",
+      "@id": websiteId,
+      url: siteUrl,
+      name: siteName,
+      description: siteDescription,
+      inLanguage: "es-CL",
+      publisher: { "@id": physicianId },
+      creator: { "@id": developerId },
+    },
+    {
+      "@type": "Organization",
+      "@id": developerId,
+      name: seo.developer.name,
+      url: seo.developer.url,
     },
   ],
 };

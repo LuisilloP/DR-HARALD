@@ -3,8 +3,9 @@ import Link from "next/link";
 import { CONTACT } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "Reservas en construccion",
-  description: "La pagina de reservas se encuentra en construccion.",
+  title: "Reservas",
+  description: "Agenda tu hora con el Dr. Harald Ziller por WhatsApp.",
+  robots: { index: false, follow: true },
 };
 
 export default function ReservasPage() {
@@ -15,7 +16,7 @@ export default function ReservasPage() {
           Reservas
         </p>
         <h1 className="mt-4 text-3xl font-semibold sm:text-4xl">
-          Pagina en construccion
+          Página en construcción
         </h1>
         <p className="mt-4 text-sm text-white/75 sm:text-base">
           Estamos habilitando la reserva online. Mientras tanto, agenda tu cita

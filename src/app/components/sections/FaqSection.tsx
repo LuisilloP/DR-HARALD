@@ -48,7 +48,7 @@ export default function FaqSection() {
                       }`}
                     />
                   </Disclosure.Button>
-                  <Disclosure.Panel className="border-t border-slate-100 bg-slate-50 px-5 py-5 text-sm text-slate-600">
+                  <Disclosure.Panel unmount={false} className="border-t border-slate-100 bg-slate-50 px-5 py-5 text-sm text-slate-600">
                     {faq.answer}
                   </Disclosure.Panel>
                 </>

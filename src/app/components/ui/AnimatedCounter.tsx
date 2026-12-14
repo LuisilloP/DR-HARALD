@@ -40,6 +40,8 @@ export default function AnimatedCounter({
         prefix={prefix}
         suffix={suffix}
         decimals={decimals}
+        separator="."
+        decimal=","
         preserveValue
       />
     </span>

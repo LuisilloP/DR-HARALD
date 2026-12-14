@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Navbar from "@/app/components/NavBar";
 import Footer from "@/app/components/Footer";
+import AliadoDigitalBanner from "@/app/components/AliadoDigitalBanner";
 import HeroSection from "@/app/components/sections/HeroSection";
 import AboutSection from "@/app/components/sections/AboutSection";
 import ServicesSection from "@/app/components/sections/ServicesSection";
@@ -10,9 +11,12 @@ import PartnersSection from "@/app/components/sections/PartnersSection";
 import WhatsAppCTASection from "@/app/components/sections/WhatsAppCTASection";
 import PictureAlbumSection from "@/app/components/sections/PictureAlbumSection";
 import PatientsCarousel from "@/app/components/ui/PatientsCarousel";
-import { metadata as siteMetadata, jsonLdSchema } from './metadata'
+import { jsonLdSchema } from './metadata'
+import { SITE } from "@/lib/constants";
 
-export const metadata: Metadata = siteMetadata
+export const metadata: Metadata = {
+  alternates: { canonical: SITE.url },
+};
 
 export default function Home() {
   return (
@@ -36,6 +40,7 @@ export default function Home() {
         <PartnersSection />
       </main>
       <Footer />
+      <AliadoDigitalBanner />
     </div>
   );
 }
