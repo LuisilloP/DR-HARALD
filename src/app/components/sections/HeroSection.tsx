@@ -17,7 +17,8 @@ export default function HeroSection() {
       <OptimizedVideo
         className="absolute inset-0 h-full w-full object-cover object-center"
         src="/videos/hero.mp4"
-        poster="https://images.unsplash.com/photo-1588776814546-1ffcf47267a8?auto=format&fit=crop&w=1100&q=80"
+        poster="/images/hero-poster.webp"
+        aria-hidden="true"
         priority
         autoPlay
       />
@@ -32,11 +33,11 @@ export default function HeroSection() {
             transition={{ duration: 0.6 }}
             className="max-w-xl"
           >
-            <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.3em] text-white/80">
-              {DOCTOR.fullTitle} en {DOCTOR.location}
-            </p>
-            <h1 className="mt-6 text-4xl font-caveat font-semibold leading-tight text-white sm:text-5xl">
-              {DOCTOR.name}
+            <h1 className="text-4xl font-caveat font-semibold leading-tight text-white sm:text-5xl">
+              <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 font-sans text-xs font-semibold uppercase leading-normal tracking-[0.3em] text-white/80">
+                {DOCTOR.fullTitle} en {DOCTOR.location}
+              </span>
+              <span className="block">{DOCTOR.name}</span>
             </h1>
 
             <p className="mt-4 text-base text-white/80 sm:text-lg">

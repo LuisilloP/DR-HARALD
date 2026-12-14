@@ -35,7 +35,15 @@
   "site": {
     "url": "https://drharaldziller.cl",
     "name": "Dr. Harald Ziller Ortiz - Cirujano Maxilofacial",
-    "description": "Cirujano Maxilofacial en Ovalle, Región de Coquimbo. Especialista en implantes dentales, cirugía ortognática, extracción de terceros molares, diseño de sonrisa y rehabilitación oral. Atención profesional con tecnología de vanguardia."
+    "description": "Dr. Harald Ziller Ortiz, cirujano maxilofacial en Ovalle: implantes dentales y faciales, terceros molares, cirugía ortognática, ATM y cirugía oral."
+  },
+  "seo": {
+    "title": "Cirujano Maxilofacial en Ovalle | Dr. Harald Ziller Ortiz",
+    "ogImage": "/images/og-image.jpg",
+    "ogImageAlt": "Dr. Harald Ziller Ortiz, cirujano maxilofacial en Ovalle",
+    "geo": { "latitude": -30.5773804, "longitude": -71.1887003 },
+    "areaServed": ["Ovalle", "Punitaqui", "Monte Patria", "Río Hurtado", "Combarbalá", "La Serena", "Coquimbo"],
+    "developer": { "name": "Aliado Digital", "url": "https://aliadodigital.cl/" }
   },
   "navigation": {
     "items": [
@@ -145,7 +153,7 @@
         "Planeación guiada por imagen para lograr simetría y ajuste preciso.",
         "Material PEEK: elasticidad similar al hueso y estabilidad duradera."
       ],
-      "images": ["/images/implants/fac_one.jpg", "/images/implants/fac_two.jpg"]
+      "images": ["/images/implants/fac_one.webp", "/images/implants/fac_two.webp"]
     },
     {
       "pillLabel": "Rehabilitación dental",
@@ -157,10 +165,10 @@
         "Carga inmediata de dientes cuando la fijación inicial es estable."
       ],
       "images": [
-        "/images/implants/sub_1.jpg",
-        "/images/implants/sub_2.jpg",
-        "/images/implants/sub_3.jpg",
-        "/images/implants/sub_4.jpg"
+        "/images/implants/sub_1.webp",
+        "/images/implants/sub_2.webp",
+        "/images/implants/sub_3.webp",
+        "/images/implants/sub_4.webp"
       ]
     }
   ],
@@ -185,8 +193,8 @@
         "procedure": "Control",
         "summary": "Control de paciente infantil con caries y tratamiento restaurador integral.",
         "images": [
-          { "src": "/images/pacients/paciente_nina.jpg", "alt": "Paciente niña" },
-          { "src": "/images/pacients/paciente_nina_2.jpg", "alt": "Paciente niña ilustración" }
+          { "src": "/images/pacients/paciente_nina.webp", "alt": "Paciente niña" },
+          { "src": "/images/pacients/paciente_nina_2.webp", "alt": "Paciente niña ilustración" }
         ]
       },
       {
@@ -216,8 +224,8 @@
         "procedure": "Implantes guiados",
         "summary": "Ensanchamos el maxilar superior. Al abrirlo ligeramente, logramos mejorar la respiración y crear el espacio necesario para que los dientes se acomoden mejor.",
         "images": [
-          { "src": "/images/pacients/p1.jpg", "alt": "Implantes guiados - caso 1" },
-          { "src": "/images/pacients/p2.jpg", "alt": "Implantes guiados - caso 2" }
+          { "src": "/images/pacients/p1.webp", "alt": "Implantes guiados - caso 1" },
+          { "src": "/images/pacients/p2.webp", "alt": "Implantes guiados - caso 2" }
         ]
       }
     ],
