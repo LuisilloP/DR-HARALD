@@ -1,27 +1,12 @@
 import type { NextConfig } from "next";
 
+// Sitio estático (next build genera ./out) servido por Cloudflare Workers Static Assets.
 const nextConfig: NextConfig = {
-  output: 'standalone',
+  output: "export",
   reactCompiler: true,
   images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "images.unsplash.com",
-      },
-      {
-        protocol: "https",
-        hostname: "images.pexels.com",
-      },
-      {
-        protocol: "https",
-        hostname: "cdn.coverr.co",
-      },
-      {
-        protocol: "https",
-        hostname: "upload.wikimedia.org",
-      },
-    ],
+    // Sin servidor de Next no hay optimizador de imágenes: se sirven tal cual (ya en WebP).
+    unoptimized: true,
   },
 };
 
