@@ -91,7 +91,7 @@ export default function PrestacionesList({ items }: PrestacionesListProps) {
             >
               ↓
             </motion.span>
-            {showAll ? "Ver menos" : "Ver mas"}
+            {showAll ? "Ver menos" : "Ver más"}
           </motion.button>
         </div>
       ) : null}

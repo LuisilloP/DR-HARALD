@@ -304,9 +304,9 @@
     "copyrightSuffix": "Todos los derechos reservados."
   },
   "footerLinks": [
-    { "label": "Aviso de privacidad", "href": "#" },
-    { "label": "Política de cookies", "href": "#" },
-    { "label": "Términos del servicio", "href": "#" }
+    { "label": "Servicios", "href": "/#services" },
+    { "label": "Preguntas frecuentes", "href": "/#faq" },
+    { "label": "Enlaces rápidos", "href": "/enlaces" }
   ],
   "analytics": {
     "googleAnalyticsId": "G-XXXXXXXXXX",
